@@ -1,0 +1,45 @@
+name: breathesafe
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-breathesafe}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-breathesafe}
+      POSTGRES_DB: ${POSTGRES_DB:-breathesafe}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-breathesafe} -d ${POSTGRES_DB:-breathesafe}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-breathesafe}:${POSTGRES_PASSWORD:-breathesafe}@db:5432/${POSTGRES_DB:-breathesafe}
+      AUTO_CREATE_TABLES: "false"   # schema is managed by Alembic migrations
+      SEED_DEMO_DATA: "true"
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://localhost:5173}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    restart: unless-stopped
+
+volumes:
+  pgdata:

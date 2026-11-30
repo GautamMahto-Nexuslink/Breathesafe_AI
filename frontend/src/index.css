@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 20% 98%;
+    --foreground: 160 30% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 160 30% 10%;
+    --primary: 155 60% 24%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 150 25% 95%;
+    --secondary-foreground: 155 60% 18%;
+    --muted: 210 16% 95%;
+    --muted-foreground: 215 14% 42%;
+    --accent: 174 70% 94%;
+    --accent-foreground: 175 80% 22%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 20% 90%;
+    --input: 214 20% 88%;
+    --ring: 160 60% 30%;
+    --radius: 0.75rem;
+  }
+  * { @apply border-border; }
+  html { -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-background text-foreground antialiased; font-feature-settings: "ss01", "cv11"; }
+  h1, h2, h3, h4 { @apply tracking-tight; }
+  :focus-visible { @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background; }
+}
+
+@layer components {
+  .glass { @apply bg-white/70 backdrop-blur-md; }
+  .hero-gradient {
+    background:
+      radial-gradient(1200px 500px at 85% -10%, rgba(12,165,152,.18), transparent 60%),
+      radial-gradient(900px 500px at -10% 20%, rgba(22,100,68,.15), transparent 60%),
+      linear-gradient(180deg, #f7fbf9 0%, #ffffff 100%);
+  }
+  .text-gradient { @apply bg-gradient-to-r from-forest-700 via-teal-600 to-sky-600 bg-clip-text text-transparent; }
+  .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb { @apply rounded-full bg-slate-300; }
+}
+
+.leaflet-container { font-family: inherit; border-radius: 0.75rem; z-index: 0; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
