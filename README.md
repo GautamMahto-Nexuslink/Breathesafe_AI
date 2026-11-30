@@ -63,6 +63,26 @@ cd frontend && npm run build               # strict TypeScript check + productio
 
 ---
 
+## Deploying (Netlify + Render)
+
+Netlify serves static sites and short functions only, so it can't run the FastAPI server, PostgreSQL, the WebSocket or
+the background alert loop. Deploy the **frontend to Netlify** and the **backend + database to Render** (both have free tiers
+and deploy from this GitHub repo). Config files: [netlify.toml](netlify.toml), [render.yaml](render.yaml).
+
+1. **Backend on Render:** Dashboard → **New → Blueprint** → select this repo. That creates `breathesafe-api` (Docker) and
+   `breathesafe-db` (Postgres) from `render.yaml`. When asked, enter `GEMINI_API_KEY`. For now, enter the placeholder
+   `https://example.netlify.app` for `FRONTEND_URL` and `CORS_ORIGINS`. Wait for the deploy, then open
+   `https://<your-api>.onrender.com/api/health`.
+2. **Frontend on Netlify:** **Add new site → Import an existing project → GitHub** → this repo. Build settings are read
+   from `netlify.toml`. Under *Environment variables*, add `VITE_API_URL = https://<your-api>.onrender.com` (no trailing
+   slash), then deploy.
+3. **Connect them:** in Render → `breathesafe-api` → *Environment*, set `FRONTEND_URL` and `CORS_ORIGINS` to your Netlify URL
+   (e.g. `https://breathesafe-ai.netlify.app`) and save; Render redeploys.
+
+Notes: Render's free web service sleeps after ~15 min idle (first request takes up to a minute), and its free Postgres
+expires after 30 days. Any Postgres works, e.g. Neon or Supabase: set `DATABASE_URL` to their `postgres://…?sslmode=require`
+URL, which the app converts for asyncpg. `VITE_API_URL` is baked in at build time, so redeploy Netlify if it changes.
+
 ## Architecture
 
 ```

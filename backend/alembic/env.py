@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 import app.models  # noqa: F401  (register models)
 from app.config import settings
-from app.database import Base
+from app.database import Base, engine_config
 
 config = context.config
 if config.config_file_name is not None:
@@ -28,7 +28,8 @@ def _do_run(connection) -> None:
 
 
 async def run_migrations_online() -> None:
-    engine = create_async_engine(settings.database_url)
+    url, kwargs = engine_config(settings.database_url)
+    engine = create_async_engine(url, **kwargs)
     async with engine.connect() as conn:
         await conn.run_sync(_do_run)
     await engine.dispose()

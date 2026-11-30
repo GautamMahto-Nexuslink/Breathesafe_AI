@@ -21,7 +21,7 @@ export const setUnauthorizedHandler = (fn: () => void) => { onUnauthorized = fn;
 
 export async function api<T = unknown>(path: string, opts: { method?: string; body?: unknown; timeoutMs?: number; signal?: AbortSignal } = {}): Promise<T> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? 45000);
+  const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? 75000);
   opts.signal?.addEventListener("abort", () => controller.abort());
   const headers: Record<string, string> = { Accept: "application/json" };
   const token = tokenStore.get();
